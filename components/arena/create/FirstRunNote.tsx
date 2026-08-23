@@ -77,7 +77,7 @@ export function FirstRunNote() {
   return (
     <div className="field-in mb-6 flex items-start gap-4 border border-orange/40 bg-orange/10 px-4 py-3">
       <p className="min-w-0 flex-1 font-sans text-sm leading-relaxed text-foreground">
-        <span className="font-mono text-[0.6rem] font-bold uppercase tracking-[0.18em] text-orange-ink">
+        <span className="font-mono text-[0.72rem] font-bold uppercase tracking-[0.12em] text-orange-ink">
           First one?{" "}
         </span>
         The clock, the team size and the rest are already set for next Saturday

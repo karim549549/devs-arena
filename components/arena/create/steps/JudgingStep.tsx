@@ -74,7 +74,7 @@ export function JudgingStep({
       />
 
       {judgingMode === "MIMAR" && (
-        <p className="-mt-6 max-w-[72ch] border-l-2 border-orange/40 pl-3 font-sans text-[0.8rem] leading-relaxed text-muted-foreground">
+        <p className="-mt-6 max-w-[72ch] border-l-2 border-orange/40 pl-3 font-sans text-[0.875rem] leading-relaxed text-muted-foreground">
           Mimar scores every entry against the criteria below and writes each
           team feedback on what it found. You still see everything before the
           board goes up.

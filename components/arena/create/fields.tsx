@@ -35,14 +35,14 @@ export function FieldLabel({ htmlFor, children, hint, error, as = "label" }: Fie
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <Tag
         htmlFor={as === "label" ? htmlFor : undefined}
-        className="font-mono text-[0.6rem] font-bold uppercase tracking-[0.18em] text-foreground"
+        className="font-mono text-[0.72rem] font-bold uppercase tracking-[0.12em] text-foreground"
       >
         {children}
       </Tag>
       {error ? (
-        <span className="font-mono text-[0.55rem] uppercase tracking-wider text-accent">{error}</span>
+        <span className="font-mono text-[0.68rem] uppercase tracking-wider text-accent">{error}</span>
       ) : hint ? (
-        <span className="font-mono text-[0.55rem] uppercase tracking-wider text-muted-foreground">
+        <span className="font-mono text-[0.68rem] uppercase tracking-wider text-muted-foreground">
           {hint}
         </span>
       ) : null}
@@ -103,7 +103,7 @@ export function CharCount({ value, max, min }: { value: string; max: number; min
     <span
       aria-live="polite"
       className={[
-        "font-mono text-[0.55rem] tabular-nums uppercase tracking-wider",
+        "font-mono text-[0.68rem] tabular-nums uppercase tracking-wider",
         over || under ? "text-accent" : near ? "text-orange-ink" : "text-muted-foreground",
       ].join(" ")}
     >
@@ -187,7 +187,7 @@ export function StepPanel({
   return (
     <section className="border border-foreground/15 bg-card p-6 md:p-10">
       <header className="mb-8 flex flex-col gap-2 border-b border-foreground/10 pb-5">
-        <span className="font-mono text-[0.55rem] font-bold uppercase tracking-[0.22em] text-orange-ink">
+        <span className="font-mono text-[0.68rem] font-bold uppercase tracking-[0.1em] text-orange-ink">
           {String(index).padStart(2, "0")} / {title}
         </span>
         {lead && (
@@ -283,12 +283,12 @@ export function SegmentedChoice<T extends string>({
                   "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-[-2px] peer-focus-visible:outline-foreground",
                 ].join(" ")}
               >
-                <span className="font-mono text-[0.62rem] font-bold uppercase tracking-[0.14em]">
+                <span className="font-mono text-[0.72rem] font-bold uppercase tracking-[0.1em]">
                   {option.label}
                 </span>
                 {option.detail && (
                   <span
-                    className={`font-mono text-[0.5rem] uppercase tracking-wider ${
+                    className={`font-mono text-[0.68rem] uppercase tracking-wider ${
                       selected ? "text-[#0E0E0D]/70" : "text-muted-foreground"
                     }`}
                   >

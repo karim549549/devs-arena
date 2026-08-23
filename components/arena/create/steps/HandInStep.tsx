@@ -90,16 +90,16 @@ export function HandInStep({
                     }`}
                   >
                     {checked && (
-                      <span className="font-mono text-[0.6rem] font-bold leading-none text-[#0E0E0D]">
+                      <span className="font-mono text-[0.72rem] font-bold leading-none text-[#0E0E0D]">
                         ×
                       </span>
                     )}
                   </span>
                   <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="font-mono text-[0.62rem] font-bold uppercase tracking-[0.14em] text-foreground">
+                    <span className="font-mono text-[0.72rem] font-bold uppercase tracking-[0.1em] text-foreground">
                       {label}
                     </span>
-                    <span className="font-mono text-[0.5rem] uppercase tracking-wider text-muted-foreground">
+                    <span className="font-mono text-[0.68rem] uppercase tracking-wider text-muted-foreground">
                       {detail}
                     </span>
                   </span>

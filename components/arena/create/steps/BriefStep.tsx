@@ -64,7 +64,7 @@ export function BriefStep({
           ].join(" ")}
           {...register("title")}
         />
-        <p className="font-mono text-[0.55rem] uppercase tracking-wider text-muted-foreground">
+        <p className="font-mono text-[0.68rem] uppercase tracking-wider text-muted-foreground">
           Short, specific, a little absurd. This is the headline on the board.
         </p>
       </div>
@@ -86,7 +86,7 @@ export function BriefStep({
           className="max-w-[72ch]"
           {...register("description")}
         />
-        <p className="font-mono text-[0.55rem] uppercase tracking-wider text-muted-foreground">
+        <p className="font-mono text-[0.68rem] uppercase tracking-wider text-muted-foreground">
           What are they actually building? Constraints are more fun than requirements
         </p>
       </div>

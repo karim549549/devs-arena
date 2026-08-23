@@ -68,12 +68,12 @@ export function CriteriaField({
         <FieldLabel htmlFor="arena-criterion-title-0" error={error}>
           What they get judged on
         </FieldLabel>
-        <span className="font-mono text-[0.55rem] uppercase tracking-wider tabular-nums text-muted-foreground">
+        <span className="font-mono text-[0.68rem] uppercase tracking-wider tabular-nums text-muted-foreground">
           {fields.length} of {CRITERIA_MAX_COUNT}
         </span>
       </div>
 
-      <p className="max-w-[72ch] font-sans text-[0.8rem] leading-relaxed text-muted-foreground">
+      <p className="max-w-[72ch] font-sans text-[0.875rem] leading-relaxed text-muted-foreground">
         Say what a judge should look at — and what a <em>low</em> score looks
         like. A rubric with only a top end is how judging turns into vibes.
       </p>
@@ -83,7 +83,7 @@ export function CriteriaField({
           type="button"
           onClick={askMimar}
           disabled={disabled || isLoading}
-          className="flex cursor-pointer items-center gap-1.5 self-start border border-orange bg-orange/10 px-3 py-1.5 font-mono text-[0.55rem] font-bold uppercase tracking-[0.14em] text-orange-ink transition-colors hover:bg-orange/20 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+          className="flex cursor-pointer items-center gap-1.5 self-start border border-orange bg-orange/10 px-3 py-1.5 font-mono text-[0.68rem] font-bold uppercase tracking-[0.1em] text-orange-ink transition-colors hover:bg-orange/20 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
         >
           <Sparkles aria-hidden className="h-3 w-3" />
           {isLoading
@@ -94,13 +94,13 @@ export function CriteriaField({
         </button>
 
         {disabled && (
-          <p className="font-sans text-[0.78rem] text-muted-foreground">
+          <p className="font-sans text-[0.875rem] text-muted-foreground">
             Write the brief first — Mimar reads it to work out what matters.
           </p>
         )}
 
         {mimarError && (
-          <p role="status" className="font-sans text-[0.78rem] text-accent">
+          <p role="status" className="font-sans text-[0.875rem] text-accent">
             {mimarError}
           </p>
         )}
@@ -113,7 +113,7 @@ export function CriteriaField({
               <div className="flex items-center gap-2">
                 <span
                   aria-hidden
-                  className="w-4 shrink-0 text-center font-mono text-[0.7rem] font-bold tabular-nums text-orange-ink"
+                  className="w-4 shrink-0 text-center font-mono text-[0.875rem] font-bold tabular-nums text-orange-ink"
                 >
                   {index + 1}
                 </span>
@@ -158,7 +158,7 @@ export function CriteriaField({
         type="button"
         disabled={atLimit}
         onClick={() => append({ title: "", description: "", weight: 1, maxScore: 10 })}
-        className="mt-1 flex cursor-pointer items-center gap-1.5 self-start border border-foreground/25 bg-background px-3 py-1.5 font-mono text-[0.55rem] font-bold uppercase tracking-[0.14em] text-foreground transition-colors hover:border-foreground hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+        className="mt-1 flex cursor-pointer items-center gap-1.5 self-start border border-foreground/25 bg-background px-3 py-1.5 font-mono text-[0.68rem] font-bold uppercase tracking-[0.1em] text-foreground transition-colors hover:border-foreground hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
       >
         <Plus aria-hidden className="h-3 w-3" />
         {fields.length === 0 ? "Write one yourself" : "Add another"}

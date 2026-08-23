@@ -30,7 +30,7 @@ export function ClockRibbon({
 
   if (parsed.some((d) => Number.isNaN(d.getTime()))) {
     return (
-      <p className="border border-dashed border-foreground/20 px-4 py-6 text-center font-mono text-[0.55rem] uppercase tracking-wider text-muted-foreground">
+      <p className="border border-dashed border-foreground/20 px-4 py-6 text-center font-mono text-[0.68rem] uppercase tracking-wider text-muted-foreground">
         Pick a start time to see the shape of the day
       </p>
     );
@@ -46,7 +46,7 @@ export function ClockRibbon({
 
   if (segments.length === 0) {
     return (
-      <p className="border border-dashed border-accent/50 px-4 py-6 text-center font-mono text-[0.55rem] uppercase tracking-wider text-accent">
+      <p className="border border-dashed border-accent/50 px-4 py-6 text-center font-mono text-[0.68rem] uppercase tracking-wider text-accent">
         This arena has no time to build in
       </p>
     );
@@ -57,7 +57,7 @@ export function ClockRibbon({
 
   return (
     <figure className="m-0 flex flex-col gap-2">
-      <div className="flex items-baseline justify-between font-mono text-[0.55rem] tabular-nums uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-baseline justify-between font-mono text-[0.68rem] tabular-nums uppercase tracking-wider text-muted-foreground">
         <span>{clock(regEnd)} start</span>
         <span>{clock(buildEnd)} submissions lock</span>
       </div>
@@ -83,14 +83,14 @@ export function ClockRibbon({
                   : "bg-transparent text-muted-foreground",
             ].join(" ")}
           >
-            <span className="truncate px-1 font-mono text-[0.5rem] font-bold uppercase tracking-wider">
+            <span className="truncate px-1 font-mono text-[0.68rem] font-bold uppercase tracking-wider">
               {formatDuration(segment.minutes)}
             </span>
           </div>
         ))}
       </div>
 
-      <figcaption className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-[0.5rem] uppercase tracking-wider text-muted-foreground">
+      <figcaption className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-[0.68rem] uppercase tracking-wider text-muted-foreground">
         {segments.map((segment) => (
           <span key={segment.key}>
             {segment.label} · {formatDuration(segment.minutes)}

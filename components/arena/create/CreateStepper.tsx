@@ -8,16 +8,16 @@ export interface CreateStep {
 }
 
 /**
- * Six numbered steps on a hairline, replacing the dark masthead and the
+ * Numbered steps on a hairline, replacing the dark masthead and the
  * "[PROGRESS REGISTER HUD]" checklist that used to sit in the right rail.
  *
  * Navigation and progress in one control rather than two. The old page had a
- * separate panel listing the same five sections with strikethrough - so
+ * separate panel listing the same sections with strikethrough - so
  * knowing where you were and knowing what was left were two different places
  * to look, and neither took you anywhere.
  *
  * Free navigation, not a wizard: a host filling this in wants to jump to the
- * clock, not walk through five screens to reach it. The completion marker is
+ * clock, not walk through every screen to reach it. The completion marker is
  * information, never a lock.
  */
 export function CreateStepper({
@@ -50,13 +50,13 @@ export function CreateStepper({
                 ].join(" ")}
               >
                 <span
-                  className={`font-mono text-[0.6rem] font-bold tabular-nums tracking-[0.14em] ${
+                  className={`font-mono text-[0.72rem] font-bold tabular-nums tracking-[0.1em] ${
                     active ? "text-orange-ink" : ""
                   }`}
                 >
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="font-mono text-[0.62rem] uppercase tracking-[0.14em]">
+                <span className="font-mono text-[0.72rem] uppercase tracking-[0.1em]">
                   {step.label}
                 </span>
                 {/* Completion never relies on colour alone - the marker is a

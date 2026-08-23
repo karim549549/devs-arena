@@ -48,12 +48,12 @@ export function RulesField({
         <FieldLabel htmlFor="arena-rule-0" error={error}>
           House rules
         </FieldLabel>
-        <span className="font-mono text-[0.55rem] uppercase tracking-wider tabular-nums text-muted-foreground">
+        <span className="font-mono text-[0.68rem] uppercase tracking-wider tabular-nums text-muted-foreground">
           {fields.length} of {RULES_MAX_COUNT}
         </span>
       </div>
 
-      <p className="max-w-[72ch] font-sans text-[0.8rem] leading-relaxed text-muted-foreground">
+      <p className="max-w-[72ch] font-sans text-[0.875rem] leading-relaxed text-muted-foreground">
         One per line. Entrants read these as a checklist, so keep each one to a
         single thing they can obey.
       </p>
@@ -64,7 +64,7 @@ export function RulesField({
             <li key={field.id} className="flex items-center gap-2">
               <span
                 aria-hidden
-                className="w-4 shrink-0 text-center font-mono text-[0.7rem] font-bold text-orange-ink"
+                className="w-4 shrink-0 text-center font-mono text-[0.875rem] font-bold text-orange-ink"
               >
                 —
               </span>
@@ -95,14 +95,14 @@ export function RulesField({
         type="button"
         disabled={atLimit}
         onClick={() => append("" as never)}
-        className="mt-1 flex cursor-pointer items-center gap-1.5 self-start border border-foreground/25 bg-background px-3 py-1.5 font-mono text-[0.55rem] font-bold uppercase tracking-[0.14em] text-foreground transition-colors hover:border-foreground hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+        className="mt-1 flex cursor-pointer items-center gap-1.5 self-start border border-foreground/25 bg-background px-3 py-1.5 font-mono text-[0.68rem] font-bold uppercase tracking-[0.1em] text-foreground transition-colors hover:border-foreground hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
       >
         <Plus aria-hidden className="h-3 w-3" />
         {fields.length === 0 ? "Add a rule" : "Add another"}
       </button>
 
       {atLimit && (
-        <p className="font-sans text-[0.78rem] text-muted-foreground">
+        <p className="font-sans text-[0.875rem] text-muted-foreground">
           {RULES_MAX_COUNT} is the cap. Past that it stops being house rules and
           becomes terms and conditions.
         </p>

@@ -25,10 +25,10 @@ import { HandInStep } from "@/components/arena/create/steps/HandInStep";
 import { JudgingStep } from "@/components/arena/create/steps/JudgingStep";
 
 /**
- * Six steps of one concern each, used to write a brief and to edit one.
+ * Four grouped steps, used to write a brief and to edit one.
  *
  * Extracted from `app/arena/create/page.tsx` when editing arrived. The
- * alternative was a second screen with the same six steps, the same six-way
+ * alternative was a second screen with the same steps, the same
  * completeness calculation and the same jump-to-the-first-error behaviour -
  * and a host would have found out which copy was stale by having a field
  * silently not save.
@@ -53,7 +53,7 @@ const timelineSchema = arenaBaseSchema.pick({
   implPhaseEnd: true,
 });
 
-type StepId = "brief" | "kind" | "when" | "where" | "who" | "handin" | "judging";
+type StepId = "brief" | "clock" | "room" | "handin";
 
 const CREATE_DEFAULTS: Partial<ArenaFormInput> = {
   difficulty: "INTERMEDIATE",
@@ -131,18 +131,31 @@ export function ArenaForm({ mode, initialValues, onSubmit }: ArenaFormProps) {
   const difficulty = useWatch({ control, name: "difficulty" });
   const criteria = useWatch({ control, name: "criteria" });
 
+  /**
+   * Four groups, not seven steps.
+   *
+   * It was seven, and the count was the problem: difficulty had a tab to
+   * itself for one control, "where" and "who" were both the room, and judging
+   * arrived as an eighth thing to answer rather than as part of writing the
+   * brief. Seven tabs made posting an arena look like filing something.
+   *
+   * They group by the question being answered, not by the field type - what
+   * the challenge is, when it runs, who is in the room, what they hand over.
+   */
   const steps: CreateStep[] = useMemo(
     () => [
       {
         id: "brief",
         label: "The brief",
-        complete: briefSchema.safeParse({ title, description }).success,
+        // Difficulty always holds a value, so it cannot make this incomplete.
+        // An edit does not carry the rubric, so it does not either.
+        complete:
+          briefSchema.safeParse({ title, description }).success &&
+          (isEdit || (criteria?.length ?? 0) > 0),
       },
-      // Difficulty always holds a value, so this step cannot be incomplete.
-      { id: "kind", label: "How hard", complete: true },
       {
-        id: "when",
-        label: "When",
+        id: "clock",
+        label: "The clock",
         complete: timelineSchema.safeParse({
           registrationStart: regStart,
           registrationEnd: regEnd,
@@ -153,25 +166,14 @@ export function ArenaForm({ mode, initialValues, onSubmit }: ArenaFormProps) {
         }).success,
       },
       {
-        id: "where",
-        label: "Where",
-        complete: locationType === "ONLINE" || Boolean(locationName),
-      },
-      {
-        id: "who",
-        label: "Who",
+        id: "room",
+        label: "The room",
         complete:
+          (locationType === "ONLINE" || Boolean(locationName)) &&
           (!isTeam || (minTeam >= 1 && maxTeam >= minTeam)) &&
           (!isPrivate || Boolean(inviteCode)),
       },
       { id: "handin", label: "Hand in", complete: true },
-      {
-        id: "judging",
-        label: "Judging",
-        // An edit does not carry the rubric, so the step is complete as soon
-        // as a mode is set - which it always is.
-        complete: isEdit || (criteria?.length ?? 0) > 0,
-      },
     ],
     [
       title, description, regStart, regEnd, ideaStart, ideaEnd, implStart, implEnd,
@@ -279,24 +281,31 @@ export function ArenaForm({ mode, initialValues, onSubmit }: ArenaFormProps) {
             <StepPanel
               index={1}
               title="The brief"
-              lead="The challenge itself, and what teams are allowed to assume. Both are public - the brief is the reason anyone clicks."
+              lead="The challenge itself, how hard it is, and how it gets won. All of it is public - this is the reason anyone clicks."
             >
-              <BriefStep register={register} errors={errors} watch={watch} />
+              <div className="flex flex-col gap-12">
+                <BriefStep register={register} errors={errors} watch={watch} />
+                <KindStep watch={watch} setValue={setValue} />
+                <JudgingStep
+                  control={control}
+                  register={register}
+                  errors={errors}
+                  judgingMode={judgingMode}
+                  onJudgingModeChange={(next) =>
+                    setValue("judgingMode", next, { shouldValidate: true })
+                  }
+                  title={title}
+                  description={description}
+                  difficulty={difficulty}
+                  showCriteria={!isEdit}
+                />
+              </div>
             </StepPanel>
           </div>
-          <div hidden={activeStep !== "kind"} className="step-in">
+          <div hidden={activeStep !== "clock"} className="step-in">
             <StepPanel
               index={2}
-              title="How hard"
-              lead="Difficulty is the one signal a reader uses to decide whether to attempt it."
-            >
-              <KindStep watch={watch} setValue={setValue} />
-            </StepPanel>
-          </div>
-          <div hidden={activeStep !== "when"} className="step-in">
-            <StepPanel
-              index={3}
-              title="When"
+              title="The clock"
               lead={
                 isEdit
                   ? "A window that has already passed can be extended, but not pulled back - people entered against the dates as they stood."
@@ -306,49 +315,30 @@ export function ArenaForm({ mode, initialValues, onSubmit }: ArenaFormProps) {
               <WhenStep register={register} errors={errors} watch={watch} setValue={setValue} />
             </StepPanel>
           </div>
-          <div hidden={activeStep !== "where"} className="step-in">
-            <StepPanel index={4} title="Where" lead="Online, or everyone in one room.">
-              <WhereStep register={register} errors={errors} watch={watch} setValue={setValue} />
-            </StepPanel>
-          </div>
-          <div hidden={activeStep !== "who"} className="step-in">
-            <StepPanel index={5} title="Who" lead="Team shape, and who is allowed in.">
-              <WhoStep register={register} errors={errors} watch={watch} setValue={setValue} />
+          <div hidden={activeStep !== "room"} className="step-in">
+            <StepPanel
+              index={3}
+              title="The room"
+              lead="Where it happens, how big a team is, and who is allowed in."
+            >
+              <div className="flex flex-col gap-12">
+                <WhereStep register={register} errors={errors} watch={watch} setValue={setValue} />
+                <WhoStep register={register} errors={errors} watch={watch} setValue={setValue} />
+              </div>
             </StepPanel>
           </div>
           <div hidden={activeStep !== "handin"} className="step-in">
-            <StepPanel index={6} title="Hand in" lead="What a team has to produce by the time submissions lock.">
+            <StepPanel
+              index={4}
+              title="Hand in"
+              lead="What a team has to produce by the time submissions lock."
+            >
               <HandInStep
                 control={control}
                 register={register}
                 errors={errors}
                 watch={watch}
                 setValue={setValue}
-              />
-            </StepPanel>
-          </div>
-          <div hidden={activeStep !== "judging"} className="step-in">
-            <StepPanel
-              index={7}
-              title="Judging"
-              lead={
-                isEdit
-                  ? "Who scores the entries. The criteria themselves are fixed once the brief is posted."
-                  : "What entries are judged on, and who reads them against it."
-              }
-            >
-              <JudgingStep
-                control={control}
-                register={register}
-                errors={errors}
-                judgingMode={judgingMode}
-                onJudgingModeChange={(next) =>
-                  setValue("judgingMode", next, { shouldValidate: true })
-                }
-                title={title}
-                description={description}
-                difficulty={difficulty}
-                showCriteria={!isEdit}
               />
             </StepPanel>
           </div>
@@ -366,7 +356,7 @@ export function ArenaForm({ mode, initialValues, onSubmit }: ArenaFormProps) {
             that the actions arrive on their own. */}
         <div className="static bottom-0 z-30 border border-foreground/15 bg-background/95 backdrop-blur md:sticky">
           <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-            <span className="font-mono text-[0.55rem] uppercase tracking-wider tabular-nums text-muted-foreground">
+            <span className="font-mono text-[0.68rem] uppercase tracking-wider tabular-nums text-muted-foreground">
               {readyCount} of {steps.length} ready
             </span>
 
@@ -375,7 +365,7 @@ export function ArenaForm({ mode, initialValues, onSubmit }: ArenaFormProps) {
                 <button
                   type="button"
                   onClick={() => setActiveStep(steps[activeIndex - 1].id as StepId)}
-                  className="cursor-pointer border-b border-transparent px-1 py-2 font-mono text-[0.6rem] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+                  className="cursor-pointer border-b border-transparent px-1 py-2 font-mono text-[0.72rem] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
                 >
                   &larr; Back
                 </button>
@@ -389,7 +379,7 @@ export function ArenaForm({ mode, initialValues, onSubmit }: ArenaFormProps) {
                 <button
                   type="button"
                   onClick={() => setActiveStep(steps[activeIndex + 1].id as StepId)}
-                  className="cursor-pointer border-2 border-foreground bg-foreground px-5 py-2.5 font-mono text-[0.6rem] font-bold uppercase tracking-[0.16em] text-background shadow-[3px_3px_0_0_var(--foreground)] transition-all hover:bg-transparent hover:text-foreground hover:shadow-none active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+                  className="cursor-pointer border-2 border-foreground bg-foreground px-5 py-2.5 font-mono text-[0.72rem] font-bold uppercase tracking-[0.16em] text-background shadow-[3px_3px_0_0_var(--foreground)] transition-all hover:bg-transparent hover:text-foreground hover:shadow-none active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
                 >
                   {steps[activeIndex + 1].label} &rarr;
                 </button>
@@ -399,7 +389,7 @@ export function ArenaForm({ mode, initialValues, onSubmit }: ArenaFormProps) {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="cursor-pointer border-2 border-orange bg-orange px-6 py-2.5 font-mono text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#0E0E0D] shadow-[3px_3px_0_0_var(--foreground)] transition-all hover:shadow-none active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                  className="cursor-pointer border-2 border-orange bg-orange px-6 py-2.5 font-mono text-[0.72rem] font-bold uppercase tracking-[0.16em] text-[#0E0E0D] shadow-[3px_3px_0_0_var(--foreground)] transition-all hover:shadow-none active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                 >
                   {isSubmitting
                     ? isEdit

@@ -24,7 +24,7 @@ import { PageMasthead } from "@/components/site/PageMasthead";
  * lost their cover image) and so is the HUD, because progress now lives in the
  * step rail where it is also the navigation.
  *
- * The six steps themselves moved to `components/arena/create/ArenaForm.tsx`
+ * The steps themselves moved to `components/arena/create/ArenaForm.tsx`
  * when `/arena/[id]/edit` arrived, so a host edits a brief in the screen they
  * wrote it in.
  */
