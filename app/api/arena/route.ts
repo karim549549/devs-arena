@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { arenaSchema, arenaListQuerySchema } from "@/lib/arena/schema";
+import { arenaCreateSchema, arenaListQuerySchema } from "@/lib/arena/schema";
 import { listArenas, createArena } from "@/lib/arena/service";
 import { requireUser, getOptionalUser } from "@/lib/server/auth/require-user";
 import { getUserRoles } from "@/lib/server/auth/auth-service";
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
 
       const body = await request.json();
 
-      const parsed = arenaSchema.safeParse(body);
+      const parsed = arenaCreateSchema.safeParse(body);
       if (!parsed.success) {
         return NextResponse.json(
           { error: "Validation failed.", details: parsed.error.format() },

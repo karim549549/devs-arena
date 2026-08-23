@@ -46,6 +46,19 @@ enum LocationType {
   IN_PERSON
 }
 
+/// Who scores an arena.
+///
+/// MANUAL is the default and always free: the creator, plus judges he invites,
+/// reads the submissions, scores them and orders them - and that order is the
+/// leaderboard. MIMAR hands the same rubric to the judging agent.
+///
+/// Derived from nothing and stored, unlike arena status: this is a choice the
+/// creator makes, not a fact about the clock.
+enum JudgingMode {
+  MANUAL
+  MIMAR
+}
+
 enum InvitationStatus {
   PENDING
   ACCEPTED
@@ -53,8 +66,8 @@ enum InvitationStatus {
 }
 
 model Arena {
-  id                       String            @id @default(uuid()) @db.Uuid
-  title                    String
+  id          String @id @default(uuid()) @db.Uuid
+  title       String
   /// The URL. Generated from the title at creation and unique across arenas.
   ///
   /// URLs used to be {slugified-title}-{uuid}, so every link carried 36
@@ -64,13 +77,18 @@ model Arena {
   ///
   /// It stops changing once anyone has entered: at that point the address has
   /// been bookmarked and posted, and a rename must not break it.
-  slug                     String            @unique
-  description              String            @db.Text
-  creatorId                String            @db.Uuid
-  creator                  User              @relation(fields: [creatorId], references: [id], onDelete: Cascade)
-  
-  authority                ArenaAuthority    @default(COMMUNITY)
-  difficulty               DifficultyTier    @default(INTERMEDIATE)
+  slug        String @unique
+  description String @db.Text
+  creatorId   String @db.Uuid
+  creator     User   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  authority  ArenaAuthority @default(COMMUNITY)
+  difficulty DifficultyTier @default(INTERMEDIATE)
+
+  /// Who scores this arena. Locked once submissions open - see
+  /// lib/arena/edit-rules.ts - because changing it afterwards changes what
+  /// entrants were judged against after they entered.
+  judgingMode JudgingMode @default(MANUAL)
 
   /// Dormant. Not asked for at creation, not shown, not filterable.
   ///
@@ -86,62 +104,62 @@ model Arena {
   /// COMPANY arenas (PRD 7.1a), so this is the ladder's bucket waiting for the
   /// arenas that will fill it. Every community arena carries the default and
   /// nothing reads it.
-  domain                   RatingDomain      @default(FULL_STACK_WEB)
+  domain RatingDomain @default(FULL_STACK_WEB)
 
   // Status is a pure function of phase timestamps + now.
   // publishedAt is null for DRAFT; canceledAt records cancellation; resultsPublishedAt locks results.
-  publishedAt              DateTime?
-  canceledAt               DateTime?
-  resultsPublishedAt       DateTime?
-  
+  publishedAt        DateTime?
+  canceledAt         DateTime?
+  resultsPublishedAt DateTime?
+
   // Location
-  locationType             LocationType      @default(ONLINE)
-  locationName             String?
-  googleMapsUrl            String?
+  locationType  LocationType @default(ONLINE)
+  locationName  String?
+  googleMapsUrl String?
 
   // Access Control & Gates
-  isPrivate                Boolean           @default(false)
-  inviteCode               String?           @unique
-  minRatingToEnter         Int?
-  requireHiringConsent     Boolean           @default(false)
+  isPrivate            Boolean @default(false)
+  inviteCode           String? @unique
+  minRatingToEnter     Int?
+  requireHiringConsent Boolean @default(false)
 
   // Judging Config
-  minJudgesPerSubmission   Int               @default(2)
-  divergenceThreshold      Float             @default(15.0)
+  minJudgesPerSubmission Int   @default(2)
+  divergenceThreshold    Float @default(15.0)
 
   // Prize Pool
-  hasPrizePool             Boolean           @default(false)
-  totalPrizePool           Float?
-  prizeCurrency            PrizeCurrency     @default(EGP)
-  firstPlacePrize          Float?
-  secondPlacePrize         Float?
-  thirdPlacePrize          Float?
-  prizeDisbursementTerms   String?           @db.Text
-  
+  hasPrizePool           Boolean       @default(false)
+  totalPrizePool         Float?
+  prizeCurrency          PrizeCurrency @default(EGP)
+  firstPlacePrize        Float?
+  secondPlacePrize       Float?
+  thirdPlacePrize        Float?
+  prizeDisbursementTerms String?       @db.Text
+
   // Timeline Windows
-  registrationStart        DateTime
-  registrationEnd          DateTime
-  ideaPhaseStart           DateTime
-  ideaPhaseEnd             DateTime
-  implPhaseStart           DateTime
-  implPhaseEnd             DateTime
+  registrationStart DateTime
+  registrationEnd   DateTime
+  ideaPhaseStart    DateTime
+  ideaPhaseEnd      DateTime
+  implPhaseStart    DateTime
+  implPhaseEnd      DateTime
 
   // Team Setup
-  isTeam                   Boolean           @default(false)
-  minTeamSize              Int               @default(1)
-  maxTeamSize              Int               @default(1)
-  maxParticipants          Int?              
+  isTeam                   Boolean        @default(false)
+  minTeamSize              Int            @default(1)
+  maxTeamSize              Int            @default(1)
+  maxParticipants          Int?
   /// Whether a team leader may change their own team's join policy. When
   /// false, every team on the arena keeps `defaultTeamJoinPolicy`.
-  allowLeaderAccessControl Boolean?          @default(true)
+  allowLeaderAccessControl Boolean?       @default(true)
   /// What every team on this arena starts as.
-  defaultTeamJoinPolicy    TeamJoinPolicy    @default(OPEN)
-  
+  defaultTeamJoinPolicy    TeamJoinPolicy @default(OPEN)
+
   // Submission Toggles
-  requireGithubUrl         Boolean           @default(true)
-  requireFigmaUrl          Boolean           @default(false)
-  requireVideoUrl          Boolean           @default(false)
-  requireWriteup           Boolean           @default(true)
+  requireGithubUrl Boolean  @default(true)
+  requireFigmaUrl  Boolean  @default(false)
+  requireVideoUrl  Boolean  @default(false)
+  requireWriteup   Boolean  @default(true)
   /// House rules, one per entry.
   ///
   /// Was `rulesText`, a free-text blob. Every arena filled it with a run of
@@ -152,28 +170,28 @@ model Arena {
   /// A list column rather than a convention about newlines: a convention is
   /// something the next writer breaks, and there is no meaningful state where
   /// two rules belong in one string.
-  rules                    String[]
-  
+  rules            String[]
+
   // Company & Sponsorship
-  companyId                String?           @db.Uuid
-  company                  Company?          @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  sponsors                 ArenaSponsor[]
+  companyId String?        @db.Uuid
+  company   Company?       @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  sponsors  ArenaSponsor[]
 
   // Relations
-  entries                  ArenaEntry[]
-  invitations              ArenaInvitation[]
-  teams                    ArenaTeam[]
-  submissions              ArenaSubmission[]
-  requirements             ArenaRequirement[]
-  rubrics                  Rubric[]
-  judges                   ArenaJudge[]
-  comments                 ArenaComment[]
-  disputes                 Dispute[]
+  entries      ArenaEntry[]
+  invitations  ArenaInvitation[]
+  teams        ArenaTeam[]
+  submissions  ArenaSubmission[]
+  requirements ArenaRequirement[]
+  rubrics      Rubric[]
+  judges       ArenaJudge[]
+  comments     ArenaComment[]
+  disputes     Dispute[]
 
-  isDeleted                Boolean           @default(false)
-  deletedAt                DateTime?
-  createdAt                DateTime          @default(now())
-  updatedAt                DateTime          @updatedAt
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   @@index([publishedAt])
   @@index([isPrivate])
@@ -185,16 +203,16 @@ model Arena {
 }
 
 model ArenaEntry {
-  id          String           @id @default(uuid()) @db.Uuid
-  arenaId     String           @db.Uuid
-  arena       Arena            @relation(fields: [arenaId], references: [id], onDelete: Cascade)
-  userId      String?          @db.Uuid
-  user        User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  teamId      String?          @db.Uuid
-  team        ArenaTeam?       @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  submission  ArenaSubmission?
+  id         String           @id @default(uuid()) @db.Uuid
+  arenaId    String           @db.Uuid
+  arena      Arena            @relation(fields: [arenaId], references: [id], onDelete: Cascade)
+  userId     String?          @db.Uuid
+  user       User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teamId     String?          @db.Uuid
+  team       ArenaTeam?       @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  submission ArenaSubmission?
 
-  joinedAt    DateTime         @default(now())
+  joinedAt    DateTime  @default(now())
   withdrawnAt DateTime?
 
   @@unique([arenaId, userId])
@@ -213,9 +231,9 @@ model ArenaInvitation {
   receiverId String           @db.Uuid
   receiver   User             @relation("ReceivedInvitations", fields: [receiverId], references: [id], onDelete: Cascade)
   status     InvitationStatus @default(PENDING)
-  
-  createdAt  DateTime         @default(now())
-  updatedAt  DateTime         @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   /// One invitation per person per arena. Without it a double-clicked
   /// button invites someone twice, and the service check that guards against
@@ -228,18 +246,18 @@ model ArenaInvitation {
 }
 
 model ArenaTeam {
-  id        String            @id @default(uuid()) @db.Uuid
-  arenaId   String            @db.Uuid
-  arena     Arena             @relation(fields: [arenaId], references: [id], onDelete: Cascade)
-  name      String
+  id         String            @id @default(uuid()) @db.Uuid
+  arenaId    String            @db.Uuid
+  arena      Arena             @relation(fields: [arenaId], references: [id], onDelete: Cascade)
+  name       String
   /// Starts from the arena's default; the leader may change it only where
   /// `Arena.allowLeaderAccessControl` says so.
-  joinPolicy TeamJoinPolicy   @default(OPEN)
-  members   ArenaTeamMember[]
-  entries   ArenaEntry[]
-  
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
+  joinPolicy TeamJoinPolicy    @default(OPEN)
+  members    ArenaTeamMember[]
+  entries    ArenaEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([arenaId, name])
   @@index([arenaId])
@@ -247,17 +265,17 @@ model ArenaTeam {
 }
 
 model ArenaTeamMember {
-  teamId    String    @db.Uuid
-  team      ArenaTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  userId    String    @db.Uuid
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  isLeader  Boolean   @default(false)
+  teamId   String    @db.Uuid
+  team     ArenaTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId   String    @db.Uuid
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isLeader Boolean   @default(false)
   /// Succession order. When a leader leaves, the earliest-joined member left
   /// takes over - the only rule that needs a decision from nobody.
-  joinedAt  DateTime  @default(now())
+  joinedAt DateTime  @default(now())
 
+  @@id([teamId, userId])
   @@index([userId])
   @@index([teamId, joinedAt])
-  @@id([teamId, userId])
   @@map("arena_team_members")
 }

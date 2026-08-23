@@ -23,6 +23,7 @@ export interface EditableArena {
   title: string;
   description: string;
   rules: string[];
+  judgingMode: string;
   difficulty: string;
   locationType: string;
   locationName: string | null;
@@ -63,6 +64,7 @@ function toFormValues(arena: EditableArena): Partial<ArenaFormInput> {
     title: arena.title,
     description: arena.description,
     rules: arena.rules,
+    judgingMode: arena.judgingMode as ArenaFormInput["judgingMode"],
     difficulty: arena.difficulty as ArenaFormInput["difficulty"],
     locationType: arena.locationType as ArenaFormInput["locationType"],
     locationName: arena.locationName,

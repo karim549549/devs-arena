@@ -6,9 +6,9 @@
 Auto-derived inventory of Devs Arena. Read this before exploring the codebase —
 it exists so an agent does not spend tokens rediscovering structure.
 
-Generated from 36 models, 38 API routes, 23 pages, 17 test files.
+Generated from 36 models, 39 API routes, 23 pages, 18 test files.
 
-## Data model (36 models, 20 migrations)
+## Data model (36 models, 21 migrations)
 
 - `prisma/schema/arena/arena.prisma` — Arena, ArenaEntry, ArenaInvitation, ArenaTeam, ArenaTeamMember
 - `prisma/schema/arena/comment.prisma` — ArenaComment
@@ -37,6 +37,7 @@ Generated from 36 models, 38 API routes, 23 pages, 17 test files.
 - `DisputeStatus` — OPEN · UNDER_REVIEW · UPHELD · DISMISSED
 - `IndustryType` — FINTECH · ARTIFICIAL_INTELLIGENCE · HEALTH_TECH · E_COMMERCE · ED_TECH · LOGISTICS_SUPPLY_CHAIN · CYBERSECURITY · DEVELOPER_TOOLS · GAMING_ENTERTAINMENT · ENTERPRISE_SAAS · TELECOMMUNICATIONS · GREEN_TECH · OTHER
 - `InvitationStatus` — PENDING · ACCEPTED · REJECTED
+- `JudgingMode` — MANUAL · MIMAR
 - `LocationType` — ONLINE · IN_PERSON
 - `NotificationKind` — ARENA_STARTING · ARENA_RESULTS_PUBLISHED · CONNECTION_JOINED_ARENA · JUDGE_ASSIGNED · SUBMISSION_SCORED · APPEAL_RESOLVED · PROOF_PACKET_ISSUED · COMPANY_INVITE
 - `PrizeCurrency` — EGP · USD · EUR · SAR · AED
@@ -64,8 +65,9 @@ Generated from 36 models, 38 API routes, 23 pages, 17 test files.
 - `20260819163000_arena_slug_backfill_fix`
 - `20260819180000_arena_rules_list`
 - `20260819200000_team_lifecycle_and_join_policy`
+- `20260823000000_arena_judging_mode`
 
-## API routes (38)
+## API routes (39)
 
 | Route | Methods | Auth | Rate limited |
 |---|---|---|---|
@@ -85,6 +87,7 @@ Generated from 36 models, 38 API routes, 23 pages, 17 test files.
 | `/api/arena/[id]/submit` | POST, GET | requireUser | yes |
 | `/api/arena/[id]/teams` | POST | requireUser | yes |
 | `/api/arena/[id]/teams/[teamId]/join` | POST | requireUser | yes |
+| `/api/arena/rubric/suggest` | POST | requireUser | yes |
 | `/api/auth/callback` | GET | public | no |
 | `/api/auth/change-password` | POST | requireUser | yes |
 | `/api/auth/login` | POST | public | yes |
@@ -138,9 +141,10 @@ Generated from 36 models, 38 API routes, 23 pages, 17 test files.
 
 - `lib/arena/` — authority.ts, comment-dto.ts, comment-service.ts, commit-sync.ts, defense-service.ts, dto.ts, edit-rules.ts, formats.ts, invitation-service.ts, judging-service.ts, leaderboard-service.ts, participation-service.ts, requirement-service.ts, rubric-service.ts, schedule-presets.ts, schema.ts, service.ts, status.ts, submission-service.ts, taxonomy.ts, types.ts
 - `lib/auth/` — dev-otp-policy.ts, landing.ts, otp.ts, schema.ts
-- `lib/client/` — logger.ts, redirect-target.ts, saved-accounts.ts, search-dialog.ts, useAuthStore.ts, useDebouncedValue.ts, useRecentSearches.ts, useSiteSearch.ts
+- `lib/client/` — logger.ts, redirect-target.ts, saved-accounts.ts, search-dialog.ts, useAuthStore.ts, useDebouncedValue.ts, useMimarSuggestions.ts, useRecentSearches.ts, useSiteSearch.ts
 - `lib/companies/` — dto.ts, schema.ts, service.ts, types.ts
 - `lib/governance/` — audit-service.ts, dispute-service.ts, dto.ts, notification-service.ts, schema.ts
+- `lib/mimar/` — gemini-adapter.ts, index.ts, prompts.ts, schema.ts, stub-adapter.ts, types.ts
 - `lib/profile/` — constants.ts, schema.ts, service.ts
 - `lib/proof/` — canonicalize.ts, hash.ts, proof-service.ts
 - `lib/rating/` — glicko2.ts, rating-service.ts
@@ -150,7 +154,7 @@ Generated from 36 models, 38 API routes, 23 pages, 17 test files.
 - `lib/taxonomy/` — seniority.ts
 - `lib/user/` — dto.ts, handle.ts, service.ts
 
-## Tests (17 files)
+## Tests (18 files)
 
 - `lib/arena-slug.test.ts`
 - `lib/arena/authority.test.ts`
@@ -164,6 +168,7 @@ Generated from 36 models, 38 API routes, 23 pages, 17 test files.
 - `lib/auth/dev-otp-policy.test.ts`
 - `lib/auth/otp.test.ts`
 - `lib/json-ld.test.ts`
+- `lib/mimar/index.test.ts`
 - `lib/proof/hash.test.ts`
 - `lib/rating/glicko2.test.ts`
 - `lib/runner/index.test.ts`

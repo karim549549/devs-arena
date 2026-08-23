@@ -5,6 +5,7 @@ import { mayHavePrizePool, type ArenaAuthorityValue } from "./authority";
 import prisma from "@/lib/server/prisma";
 import { arenaStatusWhere } from "./status";
 import { checkScheduleEdit } from "./edit-rules";
+import { W1_SIGNAL_CRITERIA } from "./rubric-service";
 import { arenaSlugBase, uniqueArenaSlug, type ArenaRef } from "@/lib/arena-slug";
 import type { ArenaFormOutput, ArenaListQuery, ArenaSortOption } from "./schema";
 import {
@@ -408,7 +409,40 @@ export async function createArena(
       requireVideoUrl: data.requireVideoUrl,
       requireWriteup: data.requireWriteup,
       rules: data.rules,
+      judgingMode: data.judgingMode,
       creatorId: data.creatorId,
+
+      // The rubric is created HERE, nested, rather than by a follow-up call to
+      // `createRubric`. An arena that exists without the thing its entrants
+      // will be judged against is the state this feature exists to prevent, and
+      // two statements can leave exactly that behind when the second one fails.
+      // A nested write is one statement and one transaction.
+      //
+      // `createRubric` remains the authority for every LATER version - it owns
+      // the version bump, the "at least one domain criterion" rule and the
+      // freeze. Version 1 has no previous version to bump and its criteria were
+      // already validated by `arenaCreateSchema` before this function ran.
+      //
+      // Left unpublished on purpose. A rubric freezes when submissions open, so
+      // a host can still fix a typo in the meantime; freezing at creation would
+      // make the first draft final.
+      rubrics: {
+        create: {
+          version: 1,
+          isImmutable: false,
+          criteria: {
+            // The three anti-AI signals lead, so a judge scores them before
+            // forming an overall impression from the domain criteria. Same
+            // order `createRubric` uses, and for the same reason.
+            create: [...W1_SIGNAL_CRITERIA, ...data.criteria].map((c) => ({
+              title: c.title,
+              description: c.description,
+              weight: c.weight ?? 1,
+              maxScore: c.maxScore ?? 10,
+            })),
+          },
+        },
+      },
     },
   });
 
@@ -430,6 +464,7 @@ const ARENA_EDIT_FORM_SELECT = {
   slug: true,
   description: true,
   rules: true,
+  judgingMode: true,
   difficulty: true,
   creatorId: true,
   canceledAt: true,
@@ -657,6 +692,10 @@ export async function updateArena(
       requireVideoUrl: data.requireVideoUrl,
       requireWriteup: data.requireWriteup,
       rules: data.rules,
+      // The rubric itself is NOT rewritten here. Criteria are set at creation
+      // and versioned by `createRubric`; only who scores against them is
+      // editable from this form.
+      judgingMode: data.judgingMode,
     },
   });
 

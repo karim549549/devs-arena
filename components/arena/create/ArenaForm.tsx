@@ -5,9 +5,11 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   arenaSchema,
+  arenaCreateSchema,
   arenaBaseSchema,
   type ArenaFormInput,
   type ArenaFormOutput,
+  type ArenaJudgingMode,
 } from "@/lib/arena/schema";
 import { useToast } from "@/components/providers/ToastProvider";
 import { CreateStepper, type CreateStep } from "@/components/arena/create/CreateStepper";
@@ -20,6 +22,7 @@ import { WhenStep } from "@/components/arena/create/steps/WhenStep";
 import { WhereStep } from "@/components/arena/create/steps/WhereStep";
 import { WhoStep } from "@/components/arena/create/steps/WhoStep";
 import { HandInStep } from "@/components/arena/create/steps/HandInStep";
+import { JudgingStep } from "@/components/arena/create/steps/JudgingStep";
 
 /**
  * Six steps of one concern each, used to write a brief and to edit one.
@@ -50,7 +53,7 @@ const timelineSchema = arenaBaseSchema.pick({
   implPhaseEnd: true,
 });
 
-type StepId = "brief" | "kind" | "when" | "where" | "who" | "handin";
+type StepId = "brief" | "kind" | "when" | "where" | "who" | "handin" | "judging";
 
 const CREATE_DEFAULTS: Partial<ArenaFormInput> = {
   difficulty: "INTERMEDIATE",
@@ -70,6 +73,9 @@ const CREATE_DEFAULTS: Partial<ArenaFormInput> = {
   requireFigmaUrl: false,
   requireVideoUrl: true,
   requireWriteup: true,
+  // Manual, always. The free track is the one a host gets by touching nothing.
+  judgingMode: "MANUAL",
+  criteria: [],
 };
 
 export interface ArenaFormProps {
@@ -98,7 +104,7 @@ export function ArenaForm({ mode, initialValues, onSubmit }: ArenaFormProps) {
     setValue,
     formState: { errors },
   } = useForm<ArenaFormInput, unknown, ArenaFormOutput>({
-    resolver: zodResolver(arenaSchema),
+    resolver: zodResolver(isEdit ? arenaSchema : arenaCreateSchema),
     defaultValues: isEdit ? initialValues : CREATE_DEFAULTS,
   });
 
@@ -120,6 +126,10 @@ export function ArenaForm({ mode, initialValues, onSubmit }: ArenaFormProps) {
   const ideaEnd = useWatch({ control, name: "ideaPhaseEnd" });
   const implStart = useWatch({ control, name: "implPhaseStart" });
   const implEnd = useWatch({ control, name: "implPhaseEnd" });
+  const judgingMode = (useWatch({ control, name: "judgingMode" }) ??
+    "MANUAL") as ArenaJudgingMode;
+  const difficulty = useWatch({ control, name: "difficulty" });
+  const criteria = useWatch({ control, name: "criteria" });
 
   const steps: CreateStep[] = useMemo(
     () => [
@@ -155,10 +165,18 @@ export function ArenaForm({ mode, initialValues, onSubmit }: ArenaFormProps) {
           (!isPrivate || Boolean(inviteCode)),
       },
       { id: "handin", label: "Hand in", complete: true },
+      {
+        id: "judging",
+        label: "Judging",
+        // An edit does not carry the rubric, so the step is complete as soon
+        // as a mode is set - which it always is.
+        complete: isEdit || (criteria?.length ?? 0) > 0,
+      },
     ],
     [
       title, description, regStart, regEnd, ideaStart, ideaEnd, implStart, implEnd,
       locationType, locationName, isTeam, minTeam, maxTeam, isPrivate, inviteCode,
+      criteria, isEdit,
     ]
   );
 
@@ -306,6 +324,31 @@ export function ArenaForm({ mode, initialValues, onSubmit }: ArenaFormProps) {
                 errors={errors}
                 watch={watch}
                 setValue={setValue}
+              />
+            </StepPanel>
+          </div>
+          <div hidden={activeStep !== "judging"} className="step-in">
+            <StepPanel
+              index={7}
+              title="Judging"
+              lead={
+                isEdit
+                  ? "Who scores the entries. The criteria themselves are fixed once the brief is posted."
+                  : "What entries are judged on, and who reads them against it."
+              }
+            >
+              <JudgingStep
+                control={control}
+                register={register}
+                errors={errors}
+                judgingMode={judgingMode}
+                onJudgingModeChange={(next) =>
+                  setValue("judgingMode", next, { shouldValidate: true })
+                }
+                title={title}
+                description={description}
+                difficulty={difficulty}
+                showCriteria={!isEdit}
               />
             </StepPanel>
           </div>

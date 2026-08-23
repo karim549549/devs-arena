@@ -35,6 +35,44 @@ export const ARENA_DIFFICULTY_VALUES = [
   "GRANDMASTER",
 ] as const;
 
+/** Who scores an arena. Mirrors the `JudgingMode` enum in the Prisma schema. */
+export const ARENA_JUDGING_MODES = ["MANUAL", "MIMAR"] as const;
+
+export type ArenaJudgingMode = (typeof ARENA_JUDGING_MODES)[number];
+
+export const CRITERION_TITLE_MAX = 80;
+export const CRITERION_DESCRIPTION_MAX = 900;
+export const CRITERIA_MAX_COUNT = 8;
+
+/**
+ * One line of the rubric an arena is judged against.
+ *
+ * Deliberately structurally identical to `CriterionInput` in
+ * `lib/arena/rubric-service.ts` and to `SuggestedCriterion` in `lib/mimar`, so
+ * a suggestion the creator accepts moves from the model to the form to
+ * `createRubric` without a translation step at either boundary.
+ *
+ * The description asks for what a LOW score looks like, not only a high one.
+ * Rubrics without a floor are how open judging decays into vibes, which is the
+ * thing this platform sells against.
+ */
+export const arenaCriterionSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(3, "Give the criterion a name")
+    .max(CRITERION_TITLE_MAX, `Keep it under ${CRITERION_TITLE_MAX} characters`),
+  description: z
+    .string()
+    .trim()
+    .min(20, "Say what a judge should look at, and what a low score looks like")
+    .max(CRITERION_DESCRIPTION_MAX, `Keep it under ${CRITERION_DESCRIPTION_MAX} characters`),
+  weight: z.coerce.number().min(0.25).max(3).default(1),
+  maxScore: z.coerce.number().min(1).max(100).default(10),
+});
+
+export type ArenaCriterionInput = z.input<typeof arenaCriterionSchema>;
+
 /**
  * Base field-level rules, exported separately from `arenaSchema` so callers
  * (e.g. the create form's per-section progress indicator) can validate a
@@ -139,6 +177,37 @@ export const arenaBaseSchema = z.object({
     .default([])
     .transform((entries) => entries.map((r) => r.trim()).filter(Boolean)),
 
+  /**
+   * Who scores this arena.
+   *
+   * MANUAL is the default and is free and unlimited: the creator, plus judges
+   * he invites, reads the entries, scores them and orders them - and that
+   * order is the leaderboard. MIMAR hands the same rubric to the judging
+   * agent, and is metered.
+   *
+   * The default is deliberate. A creator who touches nothing gets the track
+   * that costs nothing and needs no allowance, because the community has to be
+   * able to run this platform without us.
+   */
+  judgingMode: z.enum(ARENA_JUDGING_MODES).default("MANUAL"),
+
+  /**
+   * The rubric, written at creation.
+   *
+   * Required on both tracks - the criteria are the same either way, and only
+   * *who scores against them* changes. An arena with no rubric is an arena
+   * whose entrants find out what they were judged on afterwards.
+   *
+   * Optional here rather than `.min(1)`, and enforced by `arenaCreateSchema`
+   * below instead. Arenas created before this field existed have no rubric at
+   * all, and a hard minimum on the shared schema would lock their hosts out of
+   * their own edit screen over a field that did not exist when they posted.
+   */
+  criteria: z
+    .array(arenaCriterionSchema)
+    .max(CRITERIA_MAX_COUNT, `${CRITERIA_MAX_COUNT} criteria is plenty`)
+    .default([]),
+
 });
 
 /**
@@ -195,6 +264,22 @@ export const arenaSchema = arenaBaseSchema
       });
     }
   });
+
+/**
+ * Creation only: a rubric is mandatory.
+ *
+ * See the note on `criteria` for why this is a separate schema rather than a
+ * `.min(1)` on the shared one.
+ */
+export const arenaCreateSchema = arenaSchema.superRefine((data, ctx) => {
+  if (data.criteria.length === 0) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Add at least one thing entries will be judged on.",
+      path: ["criteria"],
+    });
+  }
+});
 
 export type ArenaFormInput = z.input<typeof arenaSchema>;
 export type ArenaFormOutput = z.output<typeof arenaSchema>;

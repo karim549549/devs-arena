@@ -8,7 +8,7 @@ model RatingState {
   volatility       Float        @default(0.06)
   lastActivePeriod Int          @default(0)
 
-  updatedAt        DateTime     @updatedAt
+  updatedAt DateTime @updatedAt
 
   @@unique([userId, domain])
   @@index([userId])
@@ -29,7 +29,7 @@ model RatingEvent {
   preDeviation  Float
   postDeviation Float
 
-  createdAt     DateTime     @default(now())
+  createdAt DateTime @default(now())
 
   @@index([userId, domain])
   @@index([period])
@@ -42,7 +42,7 @@ model RatingPeriod {
   closedAt    DateTime
   isProcessed Boolean  @default(false)
 
-  createdAt   DateTime @default(now())
+  createdAt DateTime @default(now())
 
   @@map("rating_periods")
 }

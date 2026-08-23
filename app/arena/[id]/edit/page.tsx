@@ -48,6 +48,7 @@ export default async function EditArenaPage({ params }: PageProps) {
     title: arena.title,
     description: arena.description,
     rules: arena.rules,
+    judgingMode: arena.judgingMode,
     difficulty: arena.difficulty,
     locationType: arena.locationType,
     locationName: arena.locationName,
