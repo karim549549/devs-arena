@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Devs Arena
 
-## Getting Started
+Community coding challenges. Pick a strange brief, enter solo or with a small team, and build it against the clock. Then a human judge tells you what they thought of it, and why.
 
-First, run the development server:
+**[Open the site](https://magazine-mauve.vercel.app)**
+
+![The Devs Arena home page](docs/preview.webp)
+
+## How it works
+
+1. Anyone can create an arena: a brief, a schedule and its rules.
+2. People enter solo or in teams, online or in person.
+3. There is a window to plan and a window to build. Whoever creates the arena sets both.
+4. Human judges score the entries and write down their reasons.
+
+## Built with
+
+Next.js, React, TypeScript, Prisma on PostgreSQL, Supabase, Tailwind CSS, GSAP and Three.js.
+
+## Run it
+
+You need Node.js 20 or newer, a PostgreSQL database and a Supabase project.
 
 ```bash
+npm ci
+npx prisma generate
+npm run db:deploy
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Put these in `.env` first:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | What it is |
+| --- | --- |
+| `DATABASE_URL`, `DIRECT_URL` | PostgreSQL connections |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project |
+| `SUPABASE_SERVICE_ROLE_KEY` | Image uploads, on the server only |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things are
 
-## Learn More
+| Folder | What it holds |
+| --- | --- |
+| `app/` | Pages and API routes |
+| `components/` | Interface components |
+| `lib/` | Arenas, rating, judging, profiles and companies |
+| `prisma/` | Schema, migrations and seed data |
+| `docs/` | The product requirements |
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm test` runs the tests, and `npm run lint` checks the code.
